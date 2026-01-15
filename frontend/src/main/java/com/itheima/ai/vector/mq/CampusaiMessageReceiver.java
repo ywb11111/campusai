@@ -27,22 +27,30 @@ import java.util.Map;
         @Queue("CAMPUSAI_MATERIALS")})
 public class CampusaiMessageReceiver {
     private final static Logger logger = LoggerFactory.getLogger(CampusaiMessageReceiver.class);
-
     @Autowired
     private VectorServiceFactory vectorServiceFactory;
-
     @RabbitHandler
     //消息队列消费端，接受管理后台的增删改信息，详细参数参考MessageDto对象
     //TODO 任务5.3.3 处理管理后台传递过来的Rabbitmq消息
     public void processMessage(String message) {
         logger.info("user hit : message={}", message);
-
         MessageDto messageDto = JSON.parseObject(message, MessageDto.class);
         //根据messageDto.getType()从工厂获取匹配的实现类
-
-
+        IVectorService iVectorService = vectorServiceFactory.of(messageDto.getType());
         //根据messageDto.getOperation()，获取操作类型：1-新增，2-修改，3-删除
-
+        int operation = messageDto.getOperation();
+        switch (operation) {
+            case 1:
+                iVectorService.addDocument(messageDto);
+                break;
+            case 2:
+                iVectorService.updateDocument(messageDto);
+                break;
+            case 3:
+                iVectorService.deleteDocument(messageDto);
+                break;
+            default:
+                break;
+        }
     }
-
 }

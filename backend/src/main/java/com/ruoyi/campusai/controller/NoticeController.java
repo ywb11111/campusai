@@ -1,6 +1,8 @@
 package com.ruoyi.campusai.controller;
 
 import java.util.List;
+
+import com.ruoyi.campusai.service.RabbitSendService;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -33,6 +35,8 @@ public class NoticeController extends BaseController
 
     @Autowired
     private INoticeService noticeService;
+    @Autowired
+    private RabbitSendService rabbitSendService;
 
     @RequiresPermissions("campusai:notice:view")
     @GetMapping()
@@ -86,7 +90,11 @@ public class NoticeController extends BaseController
     @ResponseBody
     public AjaxResult addSave(Notice notice)
     {
-        return toAjax(noticeService.insertNotice(notice));
+        int result = noticeService.insertNotice(notice);
+        if(result>0){
+            rabbitSendService.sendAddNotice(notice.getId());
+        }
+        return toAjax(result);
     }
 
     /**
@@ -110,7 +118,11 @@ public class NoticeController extends BaseController
     @ResponseBody
     public AjaxResult editSave(Notice notice)
     {
-        return toAjax(noticeService.updateNotice(notice));
+        int result = noticeService.updateNotice(notice);
+        if(result>0){
+            rabbitSendService.sendUpdateNotice(notice.getId());
+        }
+        return toAjax(result);
     }
 
     /**
@@ -122,6 +134,10 @@ public class NoticeController extends BaseController
     @ResponseBody
     public AjaxResult remove(String ids)
     {
-        return toAjax(noticeService.deleteNoticeByIds(ids));
+        int result = noticeService.deleteNoticeByIds(ids);
+        if(result>0){
+            rabbitSendService.sendDeleteNotice(ids);
+        }
+        return toAjax(result);
     }
 }

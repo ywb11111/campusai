@@ -32,7 +32,7 @@ spring:
             schema: classpath:sql/schema-mysql.sql # 建表脚本
     openai: # 阿里云百炼平台兼容OpenAI，所以这里使用阿里云百炼平台地址
       base-url: https://dashscope.aliyuncs.com/compatible-mode
-      api-key: ${ALIYUN_API_KEY}
+      api-key: ${aliQwen-api}
       chat:
         options:
           model: qwen-plus

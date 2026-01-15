@@ -4,6 +4,7 @@ import cn.hutool.core.map.MapUtil;
 import com.itheima.ai.service.ISpringAiChatRecordService;
 import com.itheima.ai.tools.RecordTools;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,6 +14,7 @@ import reactor.core.publisher.Flux;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/ai")
+@Slf4j
 public class CustomerServiceController {
 
     private final ChatClient serviceChatClient;
@@ -21,6 +23,7 @@ public class CustomerServiceController {
 
     @RequestMapping(value = "/service", produces = "text/html;charset=utf-8")
     public Flux<String> service(String prompt, String chatId) {
+        log.info("用户请求：{}", prompt);
         // 1.保存会话id
 //        recordService.saveRecord("service", chatId);
         // 2.请求模型

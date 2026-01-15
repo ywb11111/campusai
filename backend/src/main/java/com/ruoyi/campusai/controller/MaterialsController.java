@@ -1,6 +1,9 @@
 package com.ruoyi.campusai.controller;
 
 import java.util.List;
+
+import com.ruoyi.campusai.mapper.MaterialsMapper;
+import com.ruoyi.campusai.service.RabbitSendService;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -33,6 +36,8 @@ public class MaterialsController extends BaseController
 
     @Autowired
     private IMaterialsService materialsService;
+    @Autowired
+    private RabbitSendService rabbitSendService;
 
     @RequiresPermissions("campusai:materials:view")
     @GetMapping()
@@ -86,7 +91,11 @@ public class MaterialsController extends BaseController
     @ResponseBody
     public AjaxResult addSave(Materials materials)
     {
-        return toAjax(materialsService.insertMaterials(materials));
+        int result = materialsService.insertMaterials(materials);
+        if(result>0){
+            rabbitSendService.sendAddMaterials(materials.getId());
+        }
+        return toAjax(result);
     }
 
     /**
@@ -110,7 +119,11 @@ public class MaterialsController extends BaseController
     @ResponseBody
     public AjaxResult editSave(Materials materials)
     {
-        return toAjax(materialsService.updateMaterials(materials));
+        int result = materialsService.updateMaterials(materials);
+        if(result>0){
+            rabbitSendService.sendUpdateMaterials(materials.getId());
+        }
+        return toAjax(result);
     }
 
     /**
@@ -122,6 +135,10 @@ public class MaterialsController extends BaseController
     @ResponseBody
     public AjaxResult remove(String ids)
     {
-        return toAjax(materialsService.deleteMaterialsByIds(ids));
+        int result = materialsService.deleteMaterialsByIds(ids);
+        if(result>0){
+            rabbitSendService.sendDeleteMaterials(ids);
+        }
+        return toAjax(result);
     }
 }

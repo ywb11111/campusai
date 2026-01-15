@@ -11,33 +11,25 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryRepository;
-import org.springframework.ai.chat.model.ToolContext;
-import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.openai.OpenAiChatModel;
-import org.springframework.ai.openai.OpenAiEmbeddingModel;
 import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.ai.vectorstore.redis.RedisVectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import redis.clients.jedis.JedisPool;
-import redis.clients.jedis.JedisPooled;
-
 @Configuration
 public class SpringAIConfiguration {
 
     //TODO 多任务共用：ChatClient配置
     @Bean
     public ChatClient serviceChatClient(OpenAiChatModel model,
-                                        ChatMemory inMemoryChatMemory,//TODO 任务2.2.2：修改此处配置为Mysql的聊天记录组件
+                                        ChatMemory chatMemory,//TODO 任务2.2.2：修改此处配置为Mysql的聊天记录组件
                                         VectorStore vectorStore,
                                         ClubTools clubTools, RecordTools recodTools
                                         ){
         return ChatClient.builder(model)
                 .defaultAdvisors(
-//                        SimpleLoggerAdvisor.builder().build(),
-                        MessageChatMemoryAdvisor.builder(inMemoryChatMemory).build(), //TODO 任务2.2.2：修改此处配置为Mysql的聊天记录组件
+                        SimpleLoggerAdvisor.builder().build(),
+                        MessageChatMemoryAdvisor.builder(chatMemory).build(), //TODO 任务2.2.2：修改此处配置为Mysql的聊天记录组件
                         QuestionAnswerAdvisor.builder(vectorStore)
                                 .searchRequest(
                                         SearchRequest.builder() // 向量检索的请求参数
@@ -54,7 +46,10 @@ public class SpringAIConfiguration {
     // TODO 任务2.2.2：完成此处配置，基于Mysql的聊天记忆组件
     @Bean
     public ChatMemory chatMemory(JdbcChatMemoryRepository chatMemoryRepository) {
-        return null;
+        return MessageWindowChatMemory.builder()
+                .chatMemoryRepository(chatMemoryRepository)
+                .maxMessages(20)
+                .build();
     }
 
 

@@ -2,6 +2,7 @@ package com.ruoyi.campusai.mapper;
 
 import java.util.List;
 import com.ruoyi.campusai.domain.SpringAiChatMemory;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 会话历史Mapper接口
@@ -9,7 +10,9 @@ import com.ruoyi.campusai.domain.SpringAiChatMemory;
  * @author Shawn
  * @date 2025-11-19
  */
-public interface SpringAiChatMemoryMapper 
+@Mapper
+public interface SpringAiChatMemoryMapper
+
 {
     /**
      * 查询会话历史
